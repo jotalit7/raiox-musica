@@ -1,0 +1,8 @@
+.venv/
+projetos/
+modelos/
+MIDI para o FL/
+.bin/
+.tmp_separacao/
+__pycache__/
+*.pyc

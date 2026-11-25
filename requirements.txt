@@ -1,0 +1,12 @@
+audio-separator[cpu]>=0.48
+audioread
+librosa>=0.10
+soundfile
+numpy
+imageio-ffmpeg
+mido
+fastapi
+uvicorn[standard]
+python-multipart
+yt-dlp[default]
+deno

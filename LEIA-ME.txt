@@ -1,0 +1,53 @@
+RAIO-X DA MÚSICA — como usar
+============================
+
+1. Extraia esta pasta inteira (botão direito no .zip > Extrair tudo).
+   Coloque em um lugar fixo, por exemplo: Documentos\RaioX
+
+2. Dê dois cliques em INICIAR.bat
+   - Na primeira vez ele instala tudo sozinho (10 a 20 min, ~3 GB).
+   - Se o Windows mostrar "O Windows protegeu o computador", clique em
+     "Mais informações" > "Executar assim mesmo".
+   - Depois disso, abrir é só dar dois cliques de novo (abre em segundos).
+
+3. O navegador abre sozinho no endereço http://127.0.0.1:8765
+   - Cole um link OU arraste um arquivo de música (MP3, WAV, M4A...).
+   - Clique em "Desmontar música".
+   - A primeira análise demora mais porque baixa os modelos de IA (~500 MB).
+
+4. Na tela do estúdio:
+   - Espaço = tocar/pausar
+   - M = mudo, S = solo (ouvir só aquele elemento)
+   - Clique em qualquer ponto de uma faixa para pular até ali
+   - "Ouvir original" compara com a música completa
+   - Clique numa parte (Intro, Refrão...) para escolher só aquele trecho; Esc volta
+
+5. Levar para o FL Studio (ou outro programa):
+   - Selecione o elemento e aperte Ctrl+C (ou "Copiar MIDI").
+     O arquivo .mid vai para a pasta "MIDI para o FL", dentro desta pasta.
+   - SÓ NA PRIMEIRA VEZ, no FL: Options > File settings > em
+     "Browser extra search folders" adicione a pasta "MIDI para o FL".
+     Ela aparece no Browser do FL (lado esquerdo).
+   - Arraste o arquivo do Browser para o Channel Rack ou Piano roll.
+     Segure Shift ao soltar para pular a janela de importação.
+   - Também dá para arrastar o cartão tracejado do app direto para uma pasta.
+   - Bateria vem nota a nota; baixo e voz vêm como melodia; piano, guitarra
+     e synths vêm como acordes (a base, não o arranjo exato).
+
+Para testar sem música de ninguém: use exemplo\musica_teste.wav
+
+Atualizações
+- São automáticas: toda vez que você abre o INICIAR.bat ele confere o GitHub
+  (repositório jotalit7/raiox-musica) e baixa só o que mudou.
+- Na primeira vez ele instala o Git e pode abrir o navegador pedindo login
+  no GitHub: entre com a conta jotalit7 e autorize. Isso é feito uma vez só.
+- Sem internet, ele abre a versão que já está no computador.
+
+Observações
+- Com placa de vídeo NVIDIA, uma música de 3 min leva menos de 1 minuto.
+  Só no processador, alguns minutos.
+- Links do YouTube podem falhar de vez em quando (o YouTube muda as regras
+  com frequência). Arquivo de música sempre funciona.
+- As análises ficam salvas na pasta "projetos".
+- Uso para estudo. Para lançar música, recrie os elementos com seus próprios
+  sons: usar trechos do áudio original exige autorização dos donos.
