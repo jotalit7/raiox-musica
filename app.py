@@ -220,13 +220,62 @@ def abrir_pasta():
     return {"ok": False, "pasta": str(PASTA_MIDI)}
 
 
+# ------------------------------------------------------------------ abrir rápido / desligar
+def _atalho_inicializacao():
+    return Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/Raio-X da Musica.lnk"
+
+
+@app.get("/api/iniciar-com-windows")
+def iniciar_com_windows():
+    return {"suportado": os.name == "nt", "ligado": os.name == "nt" and _atalho_inicializacao().exists()}
+
+
+@app.post("/api/iniciar-com-windows")
+def mudar_iniciar_com_windows(dados: dict = Body(...)):
+    if os.name != "nt":
+        raise HTTPException(400, "Só funciona no Windows")
+    atalho = _atalho_inicializacao()
+    if dados.get("ligado"):
+        vbs = str(BASE / "Raio-X.vbs").replace("'", "''")
+        lnk = str(atalho).replace("'", "''")
+        ico = str(BASE / "static" / "raiox.ico").replace("'", "''")
+        cmd = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{lnk}'); $s.TargetPath='wscript.exe'; "
+               f"$s.Arguments='\"{vbs}\"'; $s.WorkingDirectory='{str(BASE).replace("'", "''")}'; $s.IconLocation='{ico}'; $s.Save()")
+        subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, timeout=20,
+                       creationflags=0x08000000)
+    else:
+        atalho.unlink(missing_ok=True)
+    return iniciar_com_windows()
+
+
+@app.post("/api/desligar")
+def desligar():
+    threading.Timer(0.5, lambda: os._exit(0)).start()
+    return {"ok": True}
+
+
 app.mount("/projetos", StaticFiles(directory=PROJETOS), name="projetos")
 app.mount("/", StaticFiles(directory=BASE / "static", html=True), name="site")
 
 if __name__ == "__main__":
     url = f"http://127.0.0.1:{PORTA}"
+    import socket
+    with socket.socket() as sk:
+        sk.settimeout(1)
+        if sk.connect_ex(("127.0.0.1", PORTA)) == 0:  # já está aberto: só mostra
+            webbrowser.open(url)
+            raise SystemExit(0)
     print("\n  Raio-X da Musica rodando em", url)
     print("  Para fechar, feche esta janela.\n")
     if os.environ.get("RAIOX_SEM_NAVEGADOR") != "1":
-        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+        def _abrir_quando_pronto():
+            for _ in range(240):  # espera até 60 s o servidor responder
+                with socket.socket() as k:
+                    k.settimeout(0.5)
+                    if k.connect_ex(("127.0.0.1", PORTA)) == 0:
+                        webbrowser.open(url)
+                        return
+                time.sleep(0.25)
+
+        threading.Thread(target=_abrir_quando_pronto, daemon=True).start()
     uvicorn.run(app, host="127.0.0.1", port=PORTA, log_level="warning")
