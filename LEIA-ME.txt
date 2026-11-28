@@ -36,6 +36,15 @@ RAIO-X DA MÚSICA — como usar
 
 Para testar sem música de ninguém: use exemplo\musica_teste.wav
 
+Abrir rápido (sem janela preta)
+- Depois da primeira abertura aparece o ícone "Raio-X da Musica" na área de
+  trabalho. Clique nele: o navegador abre direto no app.
+- Se o app já estiver aberto, o ícone só mostra ele de novo, na hora.
+- Na tela inicial do app: marque "Deixar o Raio-X pronto ao ligar o computador"
+  e ele já fica rodando escondido; aí também dá para salvar 127.0.0.1:8765
+  nos favoritos do navegador.
+- Para fechar: botão "Desligar o Raio-X" na tela inicial.
+
 Atualizações
 - São automáticas: toda vez que você abre o INICIAR.bat ele confere o GitHub
   (repositório jotalit7/raiox-musica) e baixa só o que mudou.

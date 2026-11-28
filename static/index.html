@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Raio-X da Música</title>
+<link rel="icon" href="raiox.ico">
 <style>
 :root{--bg:#0F1114;--p1:#16191D;--p2:#1A1D22;--ln:#2A2F36;--tx:#E6E8EB;--mu:#9AA3AE;--ac:#F59E0B;--hd:240px}
 *{box-sizing:border-box}
@@ -159,6 +160,12 @@ a.dl{color:var(--ac);font-weight:600;font-size:13px}
       </div>
       <div id="homeErr" class="err hide"></div>
     </div>
+    <div class="panel hide" id="sysBox" style="padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">
+      <label class="opt hide" id="lblWin"><input type="checkbox" id="comWindows" onchange="mudarWindows()"> Deixar o Raio-X pronto ao ligar o computador</label>
+      <button type="button" class="info hide" id="infoWin" data-info="windows" aria-label="Explicar abrir com o Windows">!</button>
+      <span style="flex:1"></span>
+      <button class="tog" onclick="desligar()">Desligar o Raio-X</button>
+    </div>
     <div id="recentBox" class="hide">
       <div class="lbl" style="margin:6px 0 8px">Análises salvas</div>
       <div class="panel recent" id="recent"></div>
@@ -217,6 +224,7 @@ const INFO = {
   midi_bateria: '<b>MIDI de bateria</b>: cada batida da peça, encaixada na grade de 1/16 (os 16 passos do Channel Rack). Usa as notas padrão de bateria (kick = C3/36, caixa = 38, hi-hat = 42), então cai certo em kits que seguem o padrão General MIDI.',
   midi_melodia: '<b>MIDI de melodia</b>: a IA lê uma nota por vez, o que funciona bem para baixo, 808 e voz.<br><b>Limite:</b> notas muito rápidas, deslizadas (glide) ou com muito efeito podem sair erradas. Ajuste no Piano roll.',
   midi_acordes: '<b>MIDI de acordes</b>: piano, guitarra e synths tocam várias notas juntas, e separar cada nota com precisão ainda é difícil para a IA. Aqui você leva os <b>acordes detectados</b> (fundamental, terça e quinta), não o arranjo exato: é a base harmônica para você tocar por cima.',
+  windows: '<b>Ligado:</b> quando o computador liga, o Raio-X já fica rodando escondido (sem janela). Aí é só clicar no ícone da área de trabalho ou abrir o favorito <b>127.0.0.1:8765</b> no navegador, e ele aparece na hora.<br><b>Desligado:</b> ele só roda depois que você clica no ícone (leva alguns segundos).<br>Parado, ele usa pouca memória. Ele só pesa enquanto está analisando uma música.',
   padrao: '<b>Padrão mais usado</b><br>O ritmo de 1 compasso que mais se repete nesta peça, nos 16 passos do Channel Rack. A porcentagem diz em quantos compassos ele aparece igualzinho; o resto são variações e viradas, que vêm completas no MIDI da música inteira.'
 };
 let popAberto = null;
@@ -269,13 +277,30 @@ async function irHome() {
     maxi.parentElement.style.opacity = semPlaca ? .45 : 1;
     if (semPlaca) document.querySelector('input[name=q][value=rapida]').checked = true;
   } catch (e) { DEMO = true; }
-  $('demoNote').classList.toggle('hide', !DEMO); $('formBox').classList.toggle('hide', DEMO);
+  $('demoNote').classList.toggle('hide', !DEMO); $('formBox').classList.toggle('hide', DEMO); $('sysBox').classList.toggle('hide', DEMO);
+  if (!DEMO) fetch('api/iniciar-com-windows').then((r) => r.json()).then((w) => {
+    $('lblWin').classList.toggle('hide', !w.suportado); $('infoWin').classList.toggle('hide', !w.suportado); $('comWindows').checked = w.ligado;
+  }).catch(() => {});
   const lista = await fetch(DEMO ? 'projetos/index.json' : 'api/projetos').then((r) => r.json()).catch(() => []);
   $('recentBox').classList.toggle('hide', !lista.length);
   $('recent').innerHTML = lista.map((p) => `<div class="it">
       <button class="open" onclick="abrir('${p.id}')"><div class="t">${esc(p.titulo)}</div>
       <small class="muted">${p.bpm} BPM · ${esc(p.tom)} · ${fmt(p.duracao)} · ${p.faixas} elementos · ${esc(p.criadoEm || '')}</small></button>
       ${DEMO ? '' : `<button class="tog" onclick="apagar('${p.id}')" aria-label="Apagar análise">Apagar</button>`}</div>`).join('');
+}
+async function mudarWindows() {
+  const ligado = $('comWindows').checked;
+  try {
+    const w = await fetch('api/iniciar-com-windows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ligado }) }).then((r) => r.json());
+    $('comWindows').checked = w.ligado;
+    toast(w.ligado ? 'Pronto: o Raio-X vai ligar junto com o computador.' : 'Desligado: o Raio-X só abre quando você clicar no ícone.');
+  } catch (e) { $('comWindows').checked = !ligado; toast('Não consegui mudar essa opção.', true); }
+}
+async function desligar() {
+  if (!confirm('Desligar o Raio-X? Para abrir de novo, use o ícone "Raio-X da Musica" na área de trabalho.')) return;
+  pararAudio();
+  await fetch('api/desligar', { method: 'POST' }).catch(() => {});
+  document.body.innerHTML = '<div style="max-width:520px;margin:120px auto;padding:24px;text-align:center;font:15px Segoe UI,system-ui,sans-serif;color:#E6E8EB"><div style="font-size:22px;font-weight:700;margin-bottom:8px">Raio-X desligado</div><div style="color:#9AA3AE">Para abrir de novo, clique no ícone <b style="color:#E6E8EB">Raio-X da Musica</b> na área de trabalho. Pode fechar esta aba.</div></div>';
 }
 async function apagar(id) { if (confirm('Apagar esta análise?')) { await fetch('api/projetos/' + id, { method: 'DELETE' }); irHome(); } }
 

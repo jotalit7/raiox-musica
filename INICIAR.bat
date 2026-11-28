@@ -5,6 +5,13 @@ cd /d "%~dp0"
 
 if "%~1"=="ja_atualizado" goto POS_ATUALIZACAO
 
+rem ---- Ja esta aberto? Entao so abre o navegador (rapido) ----
+powershell -NoProfile -Command "try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/api/sistema -TimeoutSec 2 | Out-Null; exit 0}catch{exit 1}" >nul 2>nul
+if not errorlevel 1 (
+  start "" http://127.0.0.1:8765
+  exit /b 0
+)
+
 rem ================= ATUALIZACAO AUTOMATICA (GitHub) =================
 where git >nul 2>nul
 if errorlevel 1 (
@@ -110,16 +117,23 @@ if errorlevel 1 (
 )
 
 :RODAR
+rem ---- Icone na area de trabalho (so cria uma vez) ----
+powershell -NoProfile -Command "$p=[Environment]::GetFolderPath('Desktop')+'\Raio-X da Musica.lnk'; if(!(Test-Path $p)){$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p); $s.TargetPath='wscript.exe'; $s.Arguments='\"%~dp0Raio-X.vbs\"'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0static\raiox.ico'; $s.Description='Raio-X da Musica'; $s.Save()}" >nul 2>nul
 echo.
 echo  Abrindo o Raio-X no navegador...
 echo  (A primeira musica baixa os modelos de IA, cerca de 500 MB. Depois fica rapido.)
 echo  Para fechar o app, feche esta janela.
 echo.
 ".venv\Scripts\python.exe" app.py
+if "%RAIOX_OCULTO%"=="1" exit /b 0
 pause
 exit /b 0
 
 :FALHA
+if "%RAIOX_OCULTO%"=="1" (
+  start "Raio-X - erro" cmd /k "echo. & echo  O Raio-X nao conseguiu abrir. Abra o INICIAR.bat da pasta RaioX para ver o erro e mande um print para o Claude."
+  exit /b 1
+)
 echo.
 echo  Algo deu errado na instalacao. Tire um print desta janela e mande para o Claude.
 pause
